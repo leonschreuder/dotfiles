@@ -21,26 +21,39 @@ if [ -z "$PREFIX_COLOR" ];then
   PREFIX_COLOR=$BLUE
 fi
 
-# tmux & shell state
+# shell state
 #--------------------------------------------------------------------------------
 
+# Number of environment layers we are currently in (local shell, ssh, tmux,
+# shpool, sudo, ...).
+getNestingDepth() {
+  local depth=1
+
+  # remote shell (set by sshd)
+  if [[ -n "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY" ]]; then
+    depth=$(( depth + 1 ))
+  fi
+
+  # terminal multiplexers / session persistence
+  [[ -n "$TMUX" ]] && depth=$(( depth + 1 ))
+  [[ -n "$STY" ]] && depth=$(( depth + 1 ))
+  if [[ -n "$SHPOOL_SESSION_NAME" || -n "$SHPOOL_SESSION_DIR" ]]; then
+    depth=$(( depth + 1 ))
+  fi
+
+  # privilege escalation
+  [[ -n "$SUDO_USER" ]] && depth=$(( depth + 1 ))
+
+  echo "$depth"
+}
+
 getNestingDepthIndicator() {
+  local depth=$( getNestingDepth )
   result=''
-  for ((i=0; i<$LC_NESTING_DEPTH; i++)); do
+  for ((i=0; i<depth; i++)); do
     result=$result$PRE_CHAR
   done
   echo $result
-}
-
-getPrettyTmuxSessionCount() {
-  count=$(getTmuxSessionCount)
-  if [[ count -gt 0 ]]; then
-    echo $(intToSubScript $count)
-  fi
-}
-
-getTmuxSessionCount() {
-  echo $(tmux ls 2> /dev/null | wc -l | xargs)
 }
 
 intToSubScript() {
@@ -148,7 +161,6 @@ time="$PREFIX_COLOR$timeIcon$NO_COLLOR\t" # \t adds time with seconds
 path="$PREFIX_COLOR$pathIcon$NO_COLLOR \w" # \w adds current working dir
 git="$PREFIX_COLOR$gitIcon$NO_COLLOR \$(getGitBranch) \$(getGitStatusIndicator)"
 
-tmuxSessionCount="$PREFIX_COLOR\$(getPrettyTmuxSessionCount)$NO_COLLOR"
 nestingIndicator="$PREFIX_COLOR\$(getNestingDepthIndicator)$NO_COLLOR"
 jobCount="$WHITE\$(getPrettyJobCount)$NO_COLLOR"
 
@@ -164,7 +176,7 @@ else
   completePS1=""
   completePS1+="$prefixLine1 $time   $path   $git"
   completePS1+="\n"
-  completePS1+="$prefixLine2 $tmuxSessionCount$nestingIndicator $jobCount$ "
+  completePS1+="$prefixLine2 $nestingIndicator $jobCount$ "
 fi
 
 export PS1="$completePS1"

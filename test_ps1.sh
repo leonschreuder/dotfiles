@@ -30,7 +30,7 @@ test_jobCountAsString_ShouldCountWhenExistant() {
 }
 
 test_getNestingDepthIndicator() {
-  nestingDepth=$((LC_NESTING_DEPTH))
+  nestingDepth=$( getNestingDepth )
 
   result=$( getNestingDepthIndicator )
 

@@ -1,0 +1,25 @@
+# shpool configuration
+#======================================================================
+# Symlink this file to shpool's config location:
+#   Linux: ~/.config/shpool/config.toml
+#   macOS: ~/Library/Application Support/shpool/config.toml
+#
+# shpool creates a minimal environment for new sessions and only forwards the
+# variables listed below (on initial attach, not on re-attach). The SSH_*/TMUX*
+# entries are needed by ps1style.sh to derive the prompt nesting depth, so that
+# a session created over SSH still shows the SSH layer and shpool adds its own.
+forward_env = [
+  # shpool defaults
+  "TERM",
+  "DISPLAY",
+  "LANG",
+  "SSH_AUTH_SOCK",
+
+  # markers used for the nesting-depth indicator in ps1style.sh
+  "SSH_CONNECTION",
+  "SSH_CLIENT",
+  "SSH_TTY",
+  "TMUX",
+  "TMUX_PANE",
+  "STY",
+]
