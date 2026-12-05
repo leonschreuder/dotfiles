@@ -120,7 +120,7 @@ if [ "$TERMINAL_EMULATOR" = "JetBrains"* ] && [ ! -v "$PROCESS_LAUNCHED_BY_Q" ];
   set +o history
 fi
 
-# enable z.lua
-if command -v lua >/dev/null && [ -e "$HOME/lib/z.lua/z.lua" ]; then
+# enable z.lua (only in interactive shells: its init script calls `bind`)
+if [[ $- == *i* ]] && command -v lua >/dev/null && [ -e "$HOME/lib/z.lua/z.lua" ]; then
   eval "$(lua "$HOME/lib/z.lua/z.lua" --init bash enhanced once fzf)"
 fi
