@@ -16,7 +16,10 @@ NO_COLLOR="\[$(tput sgr0)\]"
 
 # character repeated to indicate nesting depth
 PRE_CHAR='❱'
-PREFIX_COLOR=$BLUE
+if [ -z "$PREFIX_COLOR" ];then
+  # Can set color in .lprofile. Defaults to this
+  PREFIX_COLOR=$BLUE
+fi
 
 # tmux & shell state
 #--------------------------------------------------------------------------------
@@ -152,9 +155,16 @@ jobCount="$WHITE\$(getPrettyJobCount)$NO_COLLOR"
 prefixLine1="$PREFIX_COLOR$lineStartIcon1$NO_COLLOR"
 prefixLine2="$PREFIX_COLOR$lineStartIcon2$NO_COLLOR"
 
-completePS1=""
-completePS1+="$prefixLine1 $time   $path   $git"
-completePS1+="\n"
-completePS1+="$prefixLine2 $tmuxSessionCount$nestingIndicator $jobCount$ "
+if [ -n "$SIMPLE_PS1" ]; then
+  completePS1=""
+  completePS1+="$prefixLine1 $time   $path"
+  completePS1+="\n"
+  completePS1+="$prefixLine2 $PREFIX_COLOR$PRE_CHAR$NO_COLLOR $ "
+else
+  completePS1=""
+  completePS1+="$prefixLine1 $time   $path   $git"
+  completePS1+="\n"
+  completePS1+="$prefixLine2 $tmuxSessionCount$nestingIndicator $jobCount$ "
+fi
 
 export PS1="$completePS1"
