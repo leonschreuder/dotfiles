@@ -24,36 +24,27 @@ fi
 # shell state
 #--------------------------------------------------------------------------------
 
-# Number of environment layers we are currently in (local shell, ssh, tmux,
-# shpool, sudo, ...).
-getNestingDepth() {
-  local depth=1
+# Indicator for how many environment layers we are currently in (local shell,
+# ssh, tmux, shpool, sudo, ...). Built directly instead of counting first.
+getNestingDepthIndicator() {
+  local result="$PRE_CHAR"
 
   # remote shell (set by sshd)
   if [[ -n "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY" ]]; then
-    depth=$(( depth + 1 ))
+    result=$result$PRE_CHAR
   fi
 
   # terminal multiplexers / session persistence
-  [[ -n "$TMUX" ]] && depth=$(( depth + 1 ))
-  [[ -n "$STY" ]] && depth=$(( depth + 1 ))
+  [[ -n "$TMUX" ]] && result=$result$PRE_CHAR
+  [[ -n "$STY" ]] && result=$result$PRE_CHAR
   if [[ -n "$SHPOOL_SESSION_NAME" || -n "$SHPOOL_SESSION_DIR" ]]; then
-    depth=$(( depth + 1 ))
+    result=$result$PRE_CHAR
   fi
 
   # privilege escalation
-  [[ -n "$SUDO_USER" ]] && depth=$(( depth + 1 ))
+  [[ -n "$SUDO_USER" ]] && result=$result$PRE_CHAR
 
-  echo "$depth"
-}
-
-getNestingDepthIndicator() {
-  local depth=$( getNestingDepth )
-  result=''
-  for ((i=0; i<depth; i++)); do
-    result=$result$PRE_CHAR
-  done
-  echo $result
+  echo "$result"
 }
 
 intToSubScript() {
@@ -90,7 +81,9 @@ getPrettyJobCount() {
 }
 
 getJobCount() {
-  echo $( jobs | wc -l | xargs )
+  # Count jobs with shell builtins only (no wc/xargs subprocesses).
+  set -- $( jobs -p )
+  echo $#
 }
 
 # GIT state

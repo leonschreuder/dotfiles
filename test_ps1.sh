@@ -30,12 +30,18 @@ test_jobCountAsString_ShouldCountWhenExistant() {
 }
 
 test_getNestingDepthIndicator() {
-  nestingDepth=$( getNestingDepth )
+  # Expected depth is computed independently from the implementation.
+  expectedDepth=1
+  [[ -n "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY" ]] && expectedDepth=$(( expectedDepth + 1 ))
+  [[ -n "$TMUX" ]] && expectedDepth=$(( expectedDepth + 1 ))
+  [[ -n "$STY" ]] && expectedDepth=$(( expectedDepth + 1 ))
+  [[ -n "$SHPOOL_SESSION_NAME$SHPOOL_SESSION_DIR" ]] && expectedDepth=$(( expectedDepth + 1 ))
+  [[ -n "$SUDO_USER" ]] && expectedDepth=$(( expectedDepth + 1 ))
 
   result=$( getNestingDepthIndicator )
 
-  if [[ ${#result} != $nestingDepth ]]; then
-    fail "expected $nestingDepth, got '${#result}' (from '$result')"
+  if [[ ${#result} != $expectedDepth ]]; then
+    fail "expected $expectedDepth, got '${#result}' (from '$result')"
   fi
   if [[ $result != "$PRE_CHAR"* ]]; then
     fail "expected '$result' to start with got '$PRE_CHAR'"
