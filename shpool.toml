@@ -23,3 +23,6 @@ forward_env = [
   "TMUX_PANE",
   "STY",
 ]
+
+# ps1style.sh renders the session name itself, so disable shpool's own prefix.
+prompt_prefix = ""
