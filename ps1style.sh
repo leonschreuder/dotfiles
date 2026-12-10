@@ -168,10 +168,10 @@ prefixLine2="$PREFIX_COLOR$lineStartIcon2$NO_COLLOR"
 # which are inserted at the end of line 1 by _rebuild_ps1.
 if [ -n "$SIMPLE_PS1" ]; then
   _PS1_LINE1="$prefixLine1 $time   $path"
-  _PS1_LINE2="\n$prefixLine2 $PREFIX_COLOR$PRE_CHAR$NO_COLLOR $ "
+  _PS1_LINE2=$'\n'"$prefixLine2 $PREFIX_COLOR$PRE_CHAR$NO_COLLOR $ "
 else
   _PS1_LINE1="$prefixLine1 $time   $path   $git"
-  _PS1_LINE2="\n$prefixLine2 $nestingIndicator $jobCount$ "
+  _PS1_LINE2=$'\n'"$prefixLine2 $nestingIndicator $jobCount$ "
 fi
 
 # Rebuilds PS1 before every prompt. Anything that prepends to PS1 (python venv
